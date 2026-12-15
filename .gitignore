@@ -4,3 +4,4 @@ app/config/config.php
 .DS_Store
 Thumbs.db
 /node_modules/
+app/config/oauth.php
