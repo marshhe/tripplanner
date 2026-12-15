@@ -1,0 +1,60 @@
+# Integració contínua: a cada push o pull request es comprova la sintaxi
+# de tot el codi i s'executen les proves de l'API contra una base de dades MySQL real.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  proves:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: arrel
+          MYSQL_DATABASE: tripplanner
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -parrel"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, curl, mbstring
+
+      - name: Sintaxi PHP
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Sintaxi JavaScript
+        run: for f in $(find assets/js -name '*.js'); do node --check "$f"; done
+
+      - name: Base de dades de prova
+        run: |
+          mysql -h 127.0.0.1 -uroot -parrel tripplanner < database/schema.sql
+          mysql -h 127.0.0.1 -uroot -parrel tripplanner < database/dades_demo.sql
+
+      - name: Configuració de proves
+        run: |
+          cat > app/config/config.php <<'PHP'
+          <?php
+          return [
+              'entorn' => 'desenvolupament',
+              'url_base' => 'http://127.0.0.1:8080',
+              'persistencia' => 'mysql',
+              'db' => ['host' => '127.0.0.1', 'port' => 3306, 'nom' => 'tripplanner', 'usuari' => 'root', 'contrasenya' => 'arrel'],
+              'supabase' => ['url' => '', 'clau_servei' => ''],
+              'github_oauth' => ['client_id' => '', 'client_secret' => ''],
+          ];
+          PHP
+
+      - name: Proves de l'API
+        run: |
+          php -S 127.0.0.1:8080 tests/router-local.php > /tmp/servidor.log 2>&1 &
+          sleep 2
+          bash tests/proves-api.sh
