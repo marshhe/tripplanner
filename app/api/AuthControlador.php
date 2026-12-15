@@ -19,8 +19,7 @@ final class AuthControlador
         Resposta::ok([
             'usuari' => $u?->aPublic(),
             'csrf' => Csrf::testimoni(),
-            'oauth_github' => (string) config('github_oauth.client_id', '') !== ''
-                && (string) config('github_oauth.client_secret', '') !== '',
+            'oauth_github' => OAuthControlador::configurat(),
         ]);
     }
 

@@ -17,6 +17,14 @@ final class OAuthControlador
     {
     }
 
+    /** L'accés amb GitHub només s'ofereix si hi ha client_id i client_secret de veritat */
+    public static function configurat(): bool
+    {
+        $id = (string) config('github_oauth.client_id', '');
+        $secret = (string) config('github_oauth.client_secret', '');
+        return $id !== '' && $secret !== '' && !str_starts_with($secret, 'POSA_AQUI');
+    }
+
     private function urlRetorn(): string
     {
         return rtrim((string) config('url_base', ''), '/') . '/api/oauth/github/retorn';
@@ -25,7 +33,7 @@ final class OAuthControlador
     public function inicia(Peticio $p): never
     {
         $clientId = (string) config('github_oauth.client_id', '');
-        if ($clientId === '') {
+        if (!self::configurat()) {
             $this->tornaASpa('oauth_no_configurat');
         }
         $_SESSION['oauth_state'] = bin2hex(random_bytes(16));
