@@ -1,12 +1,16 @@
 # TripPlanner
 
+[![CI](https://github.com/marshhe/tripplanner/actions/workflows/ci.yml/badge.svg)](https://github.com/marshhe/tripplanner/actions/workflows/ci.yml)
+
 Aplicació web per planificar viatges: cada persona crea els seus viatges (destí, dates i pressupost) i hi afegeix els llocs que vol visitar en l'ordre de la ruta, amb categoria, dia de visita, cost i notes.
 
 Projecte 2 (Fase II) de l'assignatura **104740 Programació d'Aplicacions en Tecnologia Web** (Grau en Comunicació Interactiva, UAB).
 Grup 18: Alexandra Salvador, Aixa Riera i Marcel Morcillo.
 
-- **Aplicació publicada:** vegeu l'URL al document de lliurament
+- **Aplicació publicada:** https://taller3.free.nf/tripplanner/
 - **Compte de prova:** `marc@tripplanner.cat` / `Viatges2027`
+
+![Detall d'un viatge amb l'itinerari](docs/captures/03-detall-viatge.png)
 
 ## Funcionalitats
 
@@ -93,6 +97,7 @@ intents_login (seguretat)
 | PUT / DELETE | `/api/llocs/{id}` | Modificar o eliminar un lloc |
 | PATCH | `/api/llocs/{id}/ordre` | Moure un lloc amunt o avall |
 | GET | `/api/categories` · `/api/resum` | Catàleg i estadístiques |
+| GET | `/api/salut` | Estat del servei i de la connexió amb la base de dades |
 | GET / DELETE | `/api/admin/usuaris[/{id}]` | Administració |
 
 Les respostes tenen sempre la forma `{ "ok": true, "dades": …, "missatge": … }` o `{ "ok": false, "error": …, "errors": { camp: missatge } }` amb el codi HTTP adequat (200, 201, 401, 403, 404, 409, 419, 422, 429, 500).
