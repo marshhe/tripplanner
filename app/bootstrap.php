@@ -21,6 +21,15 @@ if (!is_file($fitxerConfig)) {
 }
 $GLOBALS['TP_CONFIG'] = require $fitxerConfig;
 
+// Credencials OAuth opcionals en un fitxer a part (tampoc es versiona)
+$fitxerOAuth = APP_DIR . '/config/oauth.php';
+if (is_file($fitxerOAuth)) {
+    $GLOBALS['TP_CONFIG']['github_oauth'] = array_merge(
+        $GLOBALS['TP_CONFIG']['github_oauth'] ?? [],
+        (array) require $fitxerOAuth
+    );
+}
+
 function config(string $clau, $perDefecte = null)
 {
     $valor = $GLOBALS['TP_CONFIG'];
