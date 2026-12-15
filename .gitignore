@@ -1,0 +1,6 @@
+# Credencials: mai al repositori
+app/config/config.php
+*.log
+.DS_Store
+Thumbs.db
+/node_modules/
