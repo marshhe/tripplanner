@@ -21,6 +21,10 @@ RewriteRule ^api/(.*)$ api/index.php?ruta=$1 [QSA,L]
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "DENY"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    # La pàgina de la SPA sempre es revalida amb el servidor
+    <FilesMatch "\.html$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
 </IfModule>
 
 # Memòria cau dels recursos estàtics
