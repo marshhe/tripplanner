@@ -34,11 +34,21 @@ async function peticio(metode, ruta, cos, reintent = true) {
   }
 
   let json = null;
+  const copia = resposta.clone();
   try {
     json = await resposta.json();
   } catch {
+    // InfinityFree a vegades respon amb la seva comprovació antibots (JavaScript) en lloc de JSON.
+    // Una recàrrega completa de la pàgina la supera i desa la galeta; es fa una sola vegada.
+    const text = await copia.text().catch(() => '');
+    if (/aes\.js|slowAES|__test/.test(text) && !sessionStorage.getItem('tp-recarrega')) {
+      sessionStorage.setItem('tp-recarrega', '1');
+      location.reload();
+      return new Promise(() => {});
+    }
     throw new ErrorApi('El servidor ha donat una resposta inesperada. Torna-ho a provar.', resposta.status);
   }
+  sessionStorage.removeItem('tp-recarrega');
 
   // Testimoni CSRF caducat: se'n demana un de nou i es repeteix una vegada
   if (resposta.status === 419 && reintent) {
